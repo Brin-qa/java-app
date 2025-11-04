@@ -2,27 +2,41 @@ pipeline {
     agent any
 
     tools {
-        jdk 'JDK17'
-        maven 'Maven3'
+        maven 'Maven 3.9.11'
     }
 
     stages {
         stage('Checkout') {
-            // write your logic here
-        }
-        stage('Build') {
-            // write your logic here
-        }
-        stage('Run Application') {
-            // write your logic here
-        }
-        stage('Test') {
-            // write your logic here
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
+            steps {
+                git 'https://github.com/Brin-qa/java-app.git'
             }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean install'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Report') {
+            steps {
+                junit '**/target/surefire-reports/*.xml'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build and tests succeeded!'
+        }
+        failure {
+            echo 'Build or tests failed.'
         }
     }
 }
